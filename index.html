@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BOGO Pricing Widget</title>
+    <style>
+      :root {
+        --bg: #fafafa;
+        --card: #ffffff;
+        --accent: #f08ca8; /* pink */
+        --accent-dark: #e76b90;
+        --muted: #9b9b9b;
+        --border: #ececec;
+        --highlight: #ffedf2;
+        --radius: 8px;
+        font-family: "Helvetica Neue", Arial, sans-serif;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        background: #2b2b2b; /* matching screenshot dark background */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        color: #222;
+      }
+
+      .widget-wrap {
+        width: 360px;
+        background: var(--card);
+        border-radius: 10px;
+        box-shadow: 0 6px 30px rgba(0, 0, 0, 0.4);
+        padding: 28px 26px;
+        box-sizing: border-box;
+      }
+
+      .heading {
+        text-align: center;
+        color: var(--accent-dark);
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 18px;
+      }
+
+      .option {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 12px;
+        position: relative;
+        background: linear-gradient(180deg, #fff, #fff);
+      }
+
+      .option input[type="radio"] {
+        margin-top: 6px;
+        transform: scale(1.1);
+      }
+
+      .option .left {
+        flex: 0 0 28px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+      }
+
+      .option .content {
+        flex: 1;
+      }
+
+      .title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .title-row .title {
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .subtitle {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .price {
+        text-align: right;
+        min-width: 80px;
+      }
+      .price .now {
+        font-weight: 700;
+      }
+      .price .old {
+        font-size: 12px;
+        color: var(--muted);
+        text-decoration: line-through;
+      }
+
+      .badge {
+        display: inline-block;
+        background: var(--highlight);
+        color: var(--accent-dark);
+        padding: 4px 8px;
+        border-radius: 14px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-left: 8px;
+      }
+
+      /* highlighted option style */
+      .option.highlight {
+        border: 2px solid var(--accent);
+        background: linear-gradient(180deg, #fff8fb, #fff);
+        box-shadow: 0 6px 18px rgba(224, 100, 140, 0.08);
+      }
+
+      .most-popular {
+        position: absolute;
+        right: 8px;
+        top: -10px;
+        background: var(--accent);
+        color: #fff;
+        padding: 6px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 700;
+        transform: translateY(-50%);
+      }
+
+      /* controls area inside highlighted option */
+      .controls {
+        margin-top: 10px;
+        border-radius: 6px;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.6);
+        display: flex;
+        gap: 10px;
+        flex-direction: column;
+      }
+
+      .row {
+        display: flex;
+        gap: 10px;
+      }
+      select {
+        padding: 8px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: white;
+        font-size: 13px;
+        flex: 1;
+      }
+
+      .delivery-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .total-amount {
+        font-weight: 700;
+        color: #111;
+      }
+
+      .cta {
+        margin-top: 14px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .add-btn {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 12px 18px;
+        border-radius: 8px;
+        flex: 1;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 6px 12px rgba(224, 100, 140, 0.15);
+      }
+
+      .add-btn:active {
+        transform: translateY(1px);
+      }
+
+      .note {
+        font-size: 12px;
+        color: var(--muted);
+        text-align: right;
+        margin-top: 6px;
+      }
+
+      /* responsive small */
+      @media (max-width: 420px) {
+        .widget-wrap {
+          width: 92%;
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="widget-wrap" role="region" aria-label="BOGO pricing widget">
+      <h2 class="heading">YAY! It's BOGO</h2>
+
+      <form id="bogoForm">
+        <label class="option" data-price="10" data-original="24.99">
+          <div class="left">
+            <input type="radio" name="unit" value="1" checked />
+          </div>
+          <div class="content">
+            <div class="title-row">
+              <div>
+                <span class="title">1 Unit</span>
+                <span class="badge">10% Off</span>
+                <div class="subtitle">Standard Price</div>
+              </div>
+              <div class="price">
+                <div class="now">$<span class="price-val">10.00</span> USD</div>
+                <div class="old">$24.99 USD</div>
+              </div>
+            </div>
+            <div class="controls" aria-hidden="false">
+              <div class="row">
+                <select name="size1">
+                  <option value="S">S</option>
+                  <option value="M">M</option>
+                  <option value="L">L</option>
+                </select>
+                <select name="color1">
+                  <option value="Black">Black</option>
+                  <option value="White">White</option>
+                  <option value="Blue">Blue</option>
+                </select>
+              </div>
+              <div class="row">
+                <select name="size2">
+                  <option value="S">S</option>
+                  <option value="M">M</option>
+                  <option value="L">L</option>
+                </select>
+                <select name="color2">
+                  <option value="Colour">Colour</option>
+                  <option value="Black">Black</option>
+                  <option value="White">White</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </label>
+
+        <label class="option highlight" data-price="18" data-original="24.99">
+          <div class="most-popular">MOST POPULAR</div>
+          <div class="left"><input type="radio" name="unit" value="2" /></div>
+          <div class="content">
+            <div class="title-row">
+              <div>
+                <span class="title">2 Unit</span>
+                <span class="badge">20% Off</span>
+              </div>
+              <div class="price">
+                <div class="now">$<span class="price-val">18.00</span> USD</div>
+                <div class="old">$24.99 USD</div>
+              </div>
+            </div>
+
+            <div class="controls" aria-hidden="false">
+              <div class="row">
+                <select name="size1">
+                  <option value="S">S</option>
+                  <option value="M">M</option>
+                  <option value="L">L</option>
+                </select>
+                <select name="color1">
+                  <option value="Black">Black</option>
+                  <option value="White">White</option>
+                  <option value="Blue">Blue</option>
+                </select>
+              </div>
+              <div class="row">
+                <select name="size2">
+                  <option value="S">S</option>
+                  <option value="M">M</option>
+                  <option value="L">L</option>
+                </select>
+                <select name="color2">
+                  <option value="Colour">Colour</option>
+                  <option value="Black">Black</option>
+                  <option value="White">White</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </label>
+
+        <label class="option" data-price="24" data-original="34.99">
+          <div class="left"><input type="radio" name="unit" value="3" /></div>
+          <div class="content">
+            <div class="title-row">
+              <div>
+                <span class="title">3 Unit</span>
+                <span class="badge">30% Off</span>
+              </div>
+              <div class="price">
+                <div class="now">$<span class="price-val">24.00</span> USD</div>
+                <div class="old">$34.99 USD</div>
+              </div>
+            </div>
+            <div class="controls" aria-hidden="false">
+              <div class="row">
+                <select name="size1">
+                  <option value="S">S</option>
+                  <option value="M">M</option>
+                  <option value="L">L</option>
+                </select>
+                <select name="color1">
+                  <option value="Black">Black</option>
+                  <option value="White">White</option>
+                  <option value="Blue">Blue</option>
+                </select>
+              </div>
+              <div class="row">
+                <select name="size2">
+                  <option value="S">S</option>
+                  <option value="M">M</option>
+                  <option value="L">L</option>
+                </select>
+                <select name="color2">
+                  <option value="Colour">Colour</option>
+                  <option value="Black">Black</option>
+                  <option value="White">White</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </label>
+
+        <div class="delivery-total">
+          <div>Free Delivery</div>
+          <div>Total : <span class="total-amount">$18.00 USD</span></div>
+        </div>
+
+        <div class="cta">
+          <button type="button" class="add-btn" id="addToCart">
+            + Add to Cart
+          </button>
+        </div>
+
+        <div class="note">@ Powered by Pumper</div>
+      </form>
+    </main>
+
+    <script>
+      // Simple JS to update total based on selection and show/hide controls
+      (function () {
+        const form = document.getElementById("bogoForm");
+        const options = Array.from(form.querySelectorAll(".option"));
+        const totalEl = document.querySelector(".total-amount");
+        const priceVals = form.querySelectorAll(".price-val");
+
+        function updateSelection() {
+          const checked = form.querySelector("input[name=unit]:checked");
+          // highlight visual states
+          options.forEach((opt) => {
+            const r = opt.querySelector("input[type=radio]");
+            if (r.checked) {
+              opt.classList.add("highlight");
+              const controls = opt.querySelector(".controls");
+              if (controls) controls.style.display = "flex";
+            } else {
+              opt.classList.remove("highlight");
+              const controls = opt.querySelector(".controls");
+              if (controls) controls.style.display = "none";
+            }
+          });
+
+          if (!checked) return;
+          const parent = checked.closest(".option");
+          const price = Number(parent.dataset.price) || 0;
+          totalEl.textContent = $${price.toFixed(2)} USD;
+        }
+
+        // initial setup: hide controls except for the highlighted option
+        options.forEach((opt) => {
+          const controls = opt.querySelector(".controls");
+          if (!opt.classList.contains("highlight") && controls) {
+            controls.style.display = "none";
+          }
+        });
+
+        // listen for changes
+        form.addEventListener("change", (e) => {
+          if (e.target && e.target.name === "unit") updateSelection();
+        });
+
+        // click add to cart (demo)
+        document.getElementById("addToCart").addEventListener("click", () => {
+          const checked = form.querySelector("input[name=unit]:checked");
+          const parent = checked.closest(".option");
+          const price = Number(parent.dataset.price) || 0;
+          alert(
+            `Added to cart: ${parent
+              .querySelector(".title")
+              .textContent.trim()} — Total ${price.toFixed(2)} USD`
+          );
+        });
+
+        // run initial
+        updateSelection();
+      })();
+    </script>
+  </body>
+</html>
